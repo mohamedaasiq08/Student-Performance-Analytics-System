@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Records</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 25px;
+        }
+
+        th, td {
+            border: 1px solid #cbd5e1;
+            padding: 14px;
+            text-align: center;
+        }
+
+        th {
+            background: #1e3a8a;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f1f5f9;
+        }
+
+        .message {
+            color: #166534;
+            font-weight: bold;
+        }
+
+        .links a {
+            display: inline-block;
+            margin: 15px;
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        .links a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Registered Students</h1>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p class="message">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <table>
+
+        <tr>
+            <th>Student ID</th>
+            <th>Name</th>
+            <th>Register Number</th>
+            <th>Department</th>
+        </tr>
+
+        {% for student in students %}
+
+        <tr>
+            <td>{{ student[0] }}</td>
+            <td>{{ student[1] }}</td>
+            <td>{{ student[2] }}</td>
+            <td>{{ student[3] }}</td>
+        </tr>
+
+        {% else %}
+
+        <tr>
+            <td colspan="4">No students registered yet.</td>
+        </tr>
+
+        {% endfor %}
+
+    </table>
+
+    <div class="links">
+        <a href="/add_student">Add Another Student</a>
+        <a href="/add_marks">Add Student Marks</a>
+        <a href="/">Back to Dashboard</a>
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Performance Analytics System</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        /* HEADER */
+
+        header {
+            background: #172554;
+            color: white;
+            padding: 25px 40px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            color: #cbd5e1;
+            font-size: 15px;
+        }
+
+        /* NAVIGATION */
+
+        nav {
+            background: #1e3a8a;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            padding: 11px 18px;
+            border-radius: 6px;
+            font-size: 15px;
+            transition: 0.3s;
+        }
+
+        nav a:hover {
+            background: #3b82f6;
+        }
+
+        /* MAIN CONTAINER */
+
+        .container {
+            max-width: 1150px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        .welcome {
+            margin-bottom: 30px;
+        }
+
+        .welcome h2 {
+            font-size: 27px;
+            margin-bottom: 10px;
+            color: #172554;
+        }
+
+        .welcome p {
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        /* FLASH MESSAGES */
+
+        .messages {
+            margin-bottom: 20px;
+        }
+
+        .message {
+            background: #dcfce7;
+            color: #166534;
+            padding: 13px;
+            border-radius: 7px;
+            margin-bottom: 10px;
+        }
+
+        /* DASHBOARD CARDS */
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 22px;
+        }
+
+        .card {
+            background: white;
+            padding: 28px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.07);
+            transition: 0.3s;
+            border-top: 5px solid #2563eb;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 18px rgba(0,0,0,0.12);
+        }
+
+        .card h3 {
+            font-size: 21px;
+            margin-bottom: 12px;
+            color: #1e3a8a;
+        }
+
+        .card p {
+            color: #64748b;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .card a {
+            display: inline-block;
+            background: #2563eb;
+            color: white;
+            padding: 11px 20px;
+            text-decoration: none;
+            border-radius: 6px;
+            transition: 0.3s;
+        }
+
+        .card a:hover {
+            background: #1d4ed8;
+        }
+
+        /* FOOTER */
+
+        footer {
+            background: #172554;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 50px;
+        }
+
+        footer p {
+            font-size: 14px;
+            color: #cbd5e1;
+        }
+
+        /* MOBILE RESPONSIVE */
+
+        @media (max-width: 650px) {
+
+            header {
+                padding: 22px 15px;
+            }
+
+            header h1 {
+                font-size: 22px;
+            }
+
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+
+            nav {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            nav a {
+                width: 90%;
+                text-align: center;
+            }
+
+            .container {
+                margin: 20px auto;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- HEADER -->
+
+    <header>
+
+        <h1>Student Performance Analytics System</h1>
+
+        <p>Manage Students, Marks and Academic Performance</p>
+
+    </header>
+
+
+    <!-- NAVIGATION BAR -->
+
+    <nav>
+
+        <a href="{{ url_for('home') }}">Home</a>
+
+        <a href="{{ url_for('add_student') }}">Add Student</a>
+
+        <a href="{{ url_for('students') }}">View Students</a>
+
+        <a href="{{ url_for('add_marks') }}">Add Marks</a>
+
+        <a href="{{ url_for('view_marks') }}">View Marks</a>
+
+    </nav>
+
+
+    <!-- MAIN CONTENT -->
+
+    <div class="container">
+
+        <div class="welcome">
+
+            <h2>Welcome to Your Dashboard!</h2>
+
+            <p>
+                Welcome to the Student Performance Analytics System.
+                This application helps manage student information,
+                record academic marks and view student performance
+                efficiently.
+            </p>
+
+        </div>
+
+
+        <!-- FLASH MESSAGES -->
+
+        <div class="messages">
+
+            {% with messages = get_flashed_messages() %}
+
+                {% if messages %}
+
+                    {% for message in messages %}
+
+                        <div class="message">
+                            {{ message }}
+                        </div>
+
+                    {% endfor %}
+
+                {% endif %}
+
+            {% endwith %}
+
+        </div>
+
+
+        <!-- DASHBOARD CARDS -->
+
+        <div class="dashboard">
+
+
+            <!-- ADD STUDENT -->
+
+            <div class="card">
+
+                <h3>👨‍🎓 Add Student</h3>
+
+                <p>
+                    Register new students by entering their
+                    name, register number and department.
+                </p>
+
+                <a href="{{ url_for('add_student') }}">
+                    Add Student
+                </a>
+
+            </div>
+
+
+            <!-- VIEW STUDENTS -->
+
+            <div class="card">
+
+                <h3>📋 View Students</h3>
+
+                <p>
+                    View the list of registered students
+                    along with their department and register number.
+                </p>
+
+                <a href="{{ url_for('students') }}">
+                    View Students
+                </a>
+
+            </div>
+
+
+            <!-- ADD MARKS -->
+
+            <div class="card">
+
+                <h3>📝 Add Marks</h3>
+
+                <p>
+                    Enter student subject marks and maximum
+                    marks to maintain academic records.
+                </p>
+
+                <a href="{{ url_for('add_marks') }}">
+                    Add Marks
+                </a>
+
+            </div>
+
+
+            <!-- VIEW MARKS -->
+
+            <div class="card">
+
+                <h3>📊 View Marks</h3>
+
+                <p>
+                    Display student marks, subject details
+                    and percentage in a structured table.
+                </p>
+
+                <a href="{{ url_for('view_marks') }}">
+                    View Marks
+                </a>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+
+    <!-- FOOTER -->
+
+    <footer>
+
+        <p>
+            Student Performance Analytics System |
+            Python Flask Project
+        </p>
+
+        <p>
+            Developed for Academic Performance Management
+        </p>
+
+    </footer>
+
+
+</body>
+
+</html>
