@@ -2,114 +2,225 @@
 <html lang="en">
 
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Student Records</title>
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f1f5f9;
-            padding: 30px;
-            text-align: center;
-        }
+    <title>Manage Students | Student Analytics</title>
 
-        .container {
-            max-width: 950px;
-            margin: auto;
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-        }
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 25px;
-        }
-
-        th, td {
-            border: 1px solid #cbd5e1;
-            padding: 14px;
-            text-align: center;
-        }
-
-        th {
-            background: #1e3a8a;
-            color: white;
-        }
-
-        tr:nth-child(even) {
-            background: #f1f5f9;
-        }
-
-        .message {
-            color: #166534;
-            font-weight: bold;
-        }
-
-        .links a {
-            display: inline-block;
-            margin: 15px;
-            color: #2563eb;
-            text-decoration: none;
-        }
-
-        .links a:hover {
-            text-decoration: underline;
-        }
-    </style>
 </head>
 
 <body>
 
-<div class="container">
+    <!-- HEADER -->
 
-    <h1>Registered Students</h1>
+    <header>
 
-    {% with messages = get_flashed_messages() %}
-        {% for message in messages %}
-            <p class="message">{{ message }}</p>
-        {% endfor %}
-    {% endwith %}
+        <h1>Student Performance Analytics System</h1>
 
-    <table>
+        <p>Student Record Management</p>
 
-        <tr>
-            <th>Student ID</th>
-            <th>Name</th>
-            <th>Register Number</th>
-            <th>Department</th>
-        </tr>
+    </header>
 
-        {% for student in students %}
 
-        <tr>
-            <td>{{ student[0] }}</td>
-            <td>{{ student[1] }}</td>
-            <td>{{ student[2] }}</td>
-            <td>{{ student[3] }}</td>
-        </tr>
+    <!-- NAVIGATION -->
 
-        {% else %}
+    <nav>
 
-        <tr>
-            <td colspan="4">No students registered yet.</td>
-        </tr>
+        <a href="/">Dashboard</a>
 
-        {% endfor %}
+        <a href="/add_student">Add Student</a>
 
-    </table>
+        <a href="/students">View Students</a>
 
-    <div class="links">
-        <a href="/add_student">Add Another Student</a>
-        <a href="/add_marks">Add Student Marks</a>
-        <a href="/">Back to Dashboard</a>
-    </div>
+        <a href="/add_marks">Add Marks</a>
 
-</div>
+        <a href="/view_marks">View Marks</a>
+
+        <a href="/analytics">Analytics</a>
+
+    </nav>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main>
+
+        <h2>Registered Students</h2>
+
+        <p class="page-description">
+            View and manage all registered student records.
+        </p>
+
+
+        <!-- FLASH MESSAGES -->
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% for category, message in messages %}
+
+                <div class="flash {{ category }}">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        {% endwith %}
+
+
+        <!-- STUDENT COUNT -->
+
+        <div class="student-count">
+
+            <h3>Total Registered Students</h3>
+
+            <p>{{ students|length }}</p>
+
+        </div>
+
+
+        <!-- ADD STUDENT BUTTON -->
+
+        <div class="action-area">
+
+            <a href="/add_student" class="add-btn">
+                + Add New Student
+            </a>
+
+        </div>
+
+
+        <!-- STUDENT TABLE -->
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>ID</th>
+
+                        <th>Student Name</th>
+
+                        <th>Register Number</th>
+
+                        <th>Department</th>
+
+                        <th>Action</th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for student in students %}
+
+                    <tr>
+
+                        <td>
+                            {{ student['id'] }}
+                        </td>
+
+                        <td>
+                            {{ student['name'] }}
+                        </td>
+
+                        <td>
+                            {{ student['roll_no'] }}
+                        </td>
+
+                        <td>
+                            {{ student['department'] }}
+                        </td>
+
+                        <td>
+
+                            <!-- REMOVE STUDENT FORM -->
+
+                            <form
+                                method="POST"
+                                action="{{ url_for('delete_student', student_id=student['id']) }}"
+                                class="delete-form"
+                                onsubmit="return confirm('Are you sure you want to remove this student? Their marks will also be deleted.');"
+                            >
+
+                                <button
+                                    type="submit"
+                                    class="delete-btn"
+                                >
+                                    Remove Student
+                                </button>
+
+                            </form>
+
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+
+                        <td colspan="5" class="empty-message">
+
+                            No students registered yet.
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- INFORMATION CARD -->
+
+        <div class="information-card">
+
+            <h3>Important Information</h3>
+
+            <p>
+                Removing a student permanently deletes their
+                associated marks and removes them from the
+                performance analytics and rankings.
+            </p>
+
+            <p>
+                Please verify the student details before
+                confirming deletion.
+            </p>
+
+        </div>
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <footer>
+
+        <p>
+            Student Performance Analytics System |
+            Version 2.1
+        </p>
+
+    </footer>
+
 
 </body>
+
 </html>

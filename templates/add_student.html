@@ -1,106 +1,44 @@
+
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Add Student</title>
-
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f1f5f9;
-            text-align: center;
-            padding: 30px;
-        }
-
-        .form-container {
-            background: white;
-            max-width: 450px;
-            margin: 40px auto;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-        }
-
-        input {
-            width: 90%;
-            padding: 12px;
-            margin: 12px 0;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            box-sizing: border-box;
-        }
-
-        button {
-            background: #2563eb;
-            color: white;
-            border: none;
-            padding: 12px 25px;
-            border-radius: 6px;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background: #1d4ed8;
-        }
-
-        .message {
-            color: #166534;
-            margin: 10px;
-        }
-
-        a {
-            display: inline-block;
-            margin-top: 20px;
-            color: #2563eb;
-        }
-    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
-
 <body>
+<header>
+    <h1>Register New Student</h1>
+</header>
 
-<div class="form-container">
+<nav>
+    <a href="/">Dashboard</a>
+    <a href="/students">View Students</a>
+    <a href="/analytics">Analytics</a>
+</nav>
 
-    <h1>Add Student Details</h1>
+<main>
+    <h2>Student Details</h2>
 
-    {% with messages = get_flashed_messages() %}
-        {% for message in messages %}
-            <p class="message">{{ message }}</p>
-        {% endfor %}
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash {{ category }}">{{ message }}</div>
+      {% endfor %}
     {% endwith %}
 
-    <form method="POST" action="/add_student">
+    <form method="POST">
+        <label>Student Name</label>
+        <input type="text" name="name" required>
 
-        <input
-            type="text"
-            name="name"
-            placeholder="Student Name"
-            required
-        >
+        <label>Register Number</label>
+        <input type="text" name="roll_no" required>
 
-        <input
-            type="text"
-            name="roll_no"
-            placeholder="Register Number"
-            required
-        >
-
-        <input
-            type="text"
-            name="department"
-            placeholder="Department"
-            required
-        >
+        <label>Department</label>
+        <input type="text" name="department" required>
 
         <button type="submit">Add Student</button>
-
     </form>
-
-    <a href="/">Back to Dashboard</a>
-
-</div>
-
+</main>
 </body>
 </html>

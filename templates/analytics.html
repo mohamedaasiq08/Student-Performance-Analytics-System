@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Advanced Analytics | Student Performance System</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<header>
+    <h1>Advanced Student Analytics</h1>
+    <p>Performance Insights and Reports</p>
+</header>
+
+<nav>
+    <a href="/">Dashboard</a>
+    <a href="/add_student">Add Student</a>
+    <a href="/students">View Students</a>
+    <a href="/add_marks">Add Marks</a>
+    <a href="/view_marks">View Marks</a>
+    <a href="/analytics">Analytics</a>
+</nav>
+
+<main>
+
+    <!-- PERFORMANCE SUMMARY -->
+
+    <h2>Performance Summary</h2>
+
+    <div class="dashboard">
+
+        <div class="stat-card">
+            <h3>Total Mark Entries</h3>
+            <p>{{ stats['total_records'] or 0 }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Overall Average</h3>
+            <p>{{ stats['average'] or 0 }}%</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Ranked Students</h3>
+            <p>{{ rankings|length }}</p>
+        </div>
+
+    </div>
+
+
+    <!-- SUBJECT PERFORMANCE -->
+
+    <h2>Subject-wise Performance</h2>
+
+    {% if subjects %}
+
+    <div class="chart-container">
+        <canvas id="subjectChart"></canvas>
+    </div>
+
+    {% else %}
+
+    <p>No subject marks available yet.</p>
+
+    {% endif %}
+
+
+    <!-- GRADE DISTRIBUTION -->
+
+    <h2>Grade Distribution</h2>
+
+    {% if grade_data %}
+
+    <div class="chart-container">
+        <canvas id="gradeChart"></canvas>
+    </div>
+
+    {% else %}
+
+    <p>No grade data available yet.</p>
+
+    {% endif %}
+
+
+    <!-- STUDENT RANKINGS -->
+
+    <h2>Student Performance Rankings</h2>
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Name</th>
+                    <th>Register Number</th>
+                    <th>Department</th>
+                    <th>Percentage</th>
+                    <th>Grade</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for student in rankings %}
+
+                <tr>
+                    <td>{{ student['rank'] }}</td>
+                    <td>{{ student['name'] }}</td>
+                    <td>{{ student['roll_no'] }}</td>
+                    <td>{{ student['department'] }}</td>
+                    <td>{{ student['percentage'] }}%</td>
+                    <td>{{ student['grade'] }}</td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="6">
+                        No ranking data available.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- STUDENT COMPARISON -->
+
+    <h2>Compare Students</h2>
+
+    <form method="GET" action="{{ url_for('analytics') }}">
+
+        <label for="student_id">
+            Select up to five students:
+        </label>
+
+        <select
+            name="student_id"
+            id="student_id"
+            multiple
+            size="5"
+        >
+
+            {% for student in students %}
+
+            <option
+                value="{{ student['id'] }}"
+                {% if student['id'] in selected_ids %}selected{% endif %}
+            >
+
+                {{ student['name'] }}
+                - {{ student['roll_no'] }}
+                ({{ student['department'] }})
+
+            </option>
+
+            {% endfor %}
+
+        </select>
+
+        <button type="submit">
+            Compare Performance
+        </button>
+
+    </form>
+
+
+    {% if comparison %}
+
+    <h3>Comparison Results</h3>
+
+    <div class="chart-container">
+        <canvas id="comparisonChart"></canvas>
+    </div>
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Student Name</th>
+                    <th>Register Number</th>
+                    <th>Percentage</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for student in comparison %}
+
+                <tr>
+                    <td>{{ student['name'] }}</td>
+                    <td>{{ student['roll_no'] }}</td>
+                    <td>{{ student['percentage'] }}%</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% endif %}
+
+</main>
+
+
+<footer>
+    <p>
+        Student Performance Analytics System |
+        Version 2.0
+    </p>
+</footer>
+
+
+<!-- CHART.JS -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+
+<!-- PASS FLASK DATA TO JAVASCRIPT -->
+
+<script>
+
+    window.analyticsData = {{ {
+        "subjects": subjects | map(attribute='subject') | list,
+        "subjectAverages": subjects | map(attribute='average') | list,
+        "grades": grade_data.keys() | list,
+        "gradeCounts": grade_data.values() | list,
+        "comparisonNames": comparison | map(attribute='name') | list,
+        "comparisonScores": comparison | map(attribute='percentage') | list
+    } | tojson }};
+
+</script>
+
+
+<!-- CUSTOM ANALYTICS JAVASCRIPT -->
+
+<script src="{{ url_for('static', filename='js/analytics.js') }}"></script>
+
+
+<!-- LIMIT STUDENT SELECTION -->
+
+<script>
+
+    const studentSelect = document.getElementById("student_id");
+
+    if (studentSelect) {
+
+        studentSelect.addEventListener("change", function () {
+
+            const selected = Array.from(this.selectedOptions);
+
+            if (selected.length > 5) {
+
+                selected[selected.length - 1].selected = false;
+
+                alert("You can select a maximum of five students.");
+
+            }
+
+        });
+
+    }
+
+</script>
+
+</body>
+</html>
